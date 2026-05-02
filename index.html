@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'dark') { document.documentElement.setAttribute('data-theme','dark'); return; }
+        if (saved === 'light') { return; }
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme','dark');
+        }
+      } catch(e){}
+    })();
+  </script>
+  <title>Precious Tam-Gab — Web Developer & Builder</title>
+  <meta name="description" content="Web developer and builder. Building web products to a standard most people don't know to ask for." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --bg: #f7f5f1;
+      --bg-2: #f0ede7;
+      --bg-3: #e9e5de;
+      --text: #1a1714;
+      --text-mid: #4a4540;
+      --text-muted: #8a8278;
+      --text-faint: #b0aa9f;
+      --gold: #b8861a;
+      --gold-light: #b8861a18;
+      --border: #ddd8ce;
+      --border-mid: #c8c2b6;
+      --nav-bg: rgba(247,245,241,0.94);
+      --modal-bg: #f7f5f1;
+      --overlay: rgba(26,23,20,0.88);
+      --trans: 220ms ease;
+    }
+    [data-theme="dark"] {
+      --bg: #111009;
+      --bg-2: #181610;
+      --bg-3: #201e18;
+      --text: #f0ece3;
+      --text-mid: #c8c2b5;
+      --text-muted: #7a746a;
+      --text-faint: #504a42;
+      --gold: #c8961e;
+      --gold-light: #c8961e18;
+      --border: #2a2820;
+      --border-mid: #3a3830;
+      --nav-bg: rgba(17,16,9,0.94);
+      --modal-bg: #111009;
+      --overlay: rgba(0,0,0,0.94);
+    }
+
+    body {
+      font-family: 'Geist Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--trans), color var(--trans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--trans), border-color var(--trans);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 48px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    @media(max-width:640px){ .nav-inner { padding: 0 24px; } }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; font-weight: 400; font-style: italic;
+      letter-spacing: 0.02em;
+      color: var(--text); text-decoration: none;
+    }
+    .nav-brand em { color: var(--gold); font-style: normal; }
+
+    .nav-right { display: flex; align-items: center; gap: 32px; }
+
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text-muted); text-decoration: none;
+      transition: color var(--trans);
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    .theme-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); padding: 4px;
+      transition: color var(--trans);
+      display: flex; align-items: center;
+    }
+    .theme-btn:hover { color: var(--gold); }
+    .theme-btn svg { width: 15px; height: 15px; }
+
+    @media(max-width:600px){
+      .nav-links { display: none; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: 0 48px;
+      max-width: 1200px; margin: 0 auto;
+    }
+    @media(max-width:640px){ .hero { padding: 0 24px; } }
+
+    .hero-body {
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 100px 0 60px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 40px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .hero-eyebrow::before {
+      content: ''; width: 32px; height: 1px; background: var(--gold);
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4.5rem, 11vw, 10rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 0.9;
+      color: var(--text);
+      margin-bottom: 48px;
+    }
+    .hero-name .italic { font-style: italic; color: var(--gold); }
+
+    .hero-rule {
+      width: 100%; height: 1px; background: var(--border);
+      margin-bottom: 40px;
+    }
+
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: end;
+    }
+    @media(max-width:640px){ .hero-bottom { grid-template-columns: 1fr; gap: 32px; } }
+
+    .hero-position {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      font-weight: 300;
+      line-height: 1.55;
+      color: var(--text-mid);
+      font-style: italic;
+    }
+
+    .hero-cta-area {
+      display: flex; flex-direction: column;
+      align-items: flex-end; gap: 16px;
+    }
+    @media(max-width:640px){ .hero-cta-area { align-items: flex-start; } }
+
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--gold); color: #fff;
+      font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; padding: 14px 28px; border-radius: 2px;
+      border: none; cursor: pointer;
+      transition: opacity var(--trans), transform var(--trans);
+      font-family: 'Geist Mono', monospace;
+    }
+    .btn-gold:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: transparent; color: var(--text-muted);
+      font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase;
+      text-decoration: none; padding: 14px 28px; border-radius: 2px;
+      border: 1px solid var(--border-mid); cursor: pointer;
+      transition: border-color var(--trans), color var(--trans);
+      font-family: 'Geist Mono', monospace;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hero-footer-bar {
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+
+    .hero-stat {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .stat-label {
+      font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-weight: 400;
+      color: var(--text-mid);
+    }
+
+    /* ── SECTION BASE ── */
+    .section {
+      max-width: 1200px; margin: 0 auto;
+      padding: 96px 48px;
+    }
+    @media(max-width:640px){ .section { padding: 64px 24px; } }
+
+    .s-label {
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 12px;
+    }
+
+    .s-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 300; line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 64px;
+    }
+    .s-title em { font-style: italic; color: var(--gold); }
+
+    /* ── PROJECT ── */
+    .project-wrap {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: var(--bg-2);
+      transition: border-color var(--trans);
+    }
+    .project-wrap:hover { border-color: var(--border-mid); }
+
+    .project-top {
+      padding: 48px 48px 40px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: start;
+    }
+    @media(max-width:768px){ .project-top { grid-template-columns: 1fr; padding: 32px 28px; } }
+
+    .project-index {
+      font-size: 0.62rem; letter-spacing: 0.2em;
+      color: var(--text-faint); margin-bottom: 20px;
+    }
+
+    .project-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300; line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .project-title em { font-style: italic; color: var(--gold); }
+
+    .project-desc {
+      font-size: 0.82rem; line-height: 1.8;
+      color: var(--text-muted); max-width: 520px;
+      margin-bottom: 28px;
+    }
+
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 32px; }
+    .tag {
+      font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 5px 10px; border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 2px;
+    }
+    .tag.live { border-color: var(--gold); color: var(--gold); background: var(--gold-light); }
+
+    .project-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .project-stack-side {
+      text-align: right; padding-top: 4px;
+    }
+    @media(max-width:768px){ .project-stack-side { text-align: left; } }
+
+    .stack-label {
+      font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-faint); margin-bottom: 10px;
+    }
+    .stack-items {
+      display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+    }
+    @media(max-width:768px){ .stack-items { align-items: flex-start; } }
+    .stack-item {
+      font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.06em;
+    }
+
+    /* Screenshot layout */
+    .screens {
+      padding: 0 32px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .screen-hero {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .screen-hero img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: top;
+      max-height: 340px;
+    }
+
+    .screen-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media(max-width:640px){
+      .screen-strip {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .screen-strip::-webkit-scrollbar { display: none; }
+    }
+
+    .screen-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.06);
+      flex-shrink: 0;
+      scroll-snap-align: start;
+    }
+    @media(max-width:640px){ .screen-card { width: 52vw; } }
+    [data-theme="dark"] .screen-card {
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    .screen-card img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: top;
+      aspect-ratio: 9/16;
+    }
+
+    /* placeholder skeleton — kept for any unfilled slots */
+    .sk { background: var(--bg-3); width:100%; height:100%; padding:14px; display:flex; flex-direction:column; gap:5px; }
+    .sk-bar { background: var(--border); border-radius:1px; }
+    .sk-bar.g { background: var(--gold-light); border:1px solid var(--gold); }
+    .sk-bar.f { flex:1; }
+
+    /* WIP card */
+    .project-wrap.wip { opacity: 0.55; }
+    .wip-label {
+      font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--text-faint); border: 1px dashed var(--border-mid);
+      padding: 4px 10px; border-radius: 2px; display: inline-block;
+    }
+    .wip-note {
+      font-size: 0.75rem; color: var(--text-faint);
+      margin-top: 24px; padding-top: 24px; border-top: 1px dashed var(--border);
+      font-style: italic;
+    }
+
+    /* ── CONTACT ── */
+    .contact-section {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+    }
+    .contact-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 96px 48px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    @media(max-width:768px){ .contact-inner { grid-template-columns:1fr; padding:64px 24px; gap:48px; } }
+
+    .contact-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 300; line-height: 0.95;
+      letter-spacing: -0.02em; color: var(--text);
+      margin-bottom: 24px;
+    }
+    .contact-heading em { font-style: italic; color: var(--gold); }
+
+    .contact-sub {
+      font-size: 0.82rem; line-height: 1.8;
+      color: var(--text-muted); max-width: 400px;
+    }
+
+    .social-links {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+
+    .social-link {
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none; color: var(--text-muted);
+      transition: color var(--trans);
+      font-size: 0.75rem; letter-spacing: 0.06em;
+    }
+    .social-link:first-child { border-top: 1px solid var(--border); }
+    .social-link:hover { color: var(--gold); }
+    .social-link:hover .sl-arrow { transform: translateX(4px); }
+
+    .sl-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .sl-text { flex: 1; }
+    .sl-label { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-faint); display:block; margin-bottom:2px; }
+    .sl-value { font-size: 0.82rem; color: inherit; }
+    .sl-arrow {
+      color: var(--text-faint); transition: transform var(--trans);
+      font-size: 0.9rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 48px;
+    }
+    @media(max-width:640px){ footer { padding: 28px 24px; } }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-weight: 400; font-style: italic;
+      color: var(--text-mid);
+    }
+    .footer-copy {
+      font-size: 0.62rem; letter-spacing: 0.12em;
+      color: var(--text-faint);
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--overlay);
+      opacity: 0; pointer-events: none;
+      transition: opacity 250ms ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal-panel {
+      position: absolute; top: 0; right: 0; bottom: 0;
+      width: min(820px, 100vw);
+      background: var(--modal-bg);
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 360ms cubic-bezier(0.32, 0, 0.18, 1);
+    }
+    .modal-overlay.open .modal-panel { transform: translateX(0); }
+
+    .modal-head {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--modal-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background var(--trans), border-color var(--trans);
+    }
+    @media(max-width:640px){ .modal-head { padding: 16px 24px; } }
+
+    .modal-head-label {
+      font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-faint);
+    }
+    .modal-close {
+      background: none; border: 1px solid var(--border); border-radius: 2px;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-muted);
+      transition: border-color var(--trans), color var(--trans);
+    }
+    .modal-close:hover { border-color: var(--gold); color: var(--gold); }
+    .modal-close svg { width: 14px; height: 14px; }
+
+    .modal-body { padding: 56px 48px 80px; }
+    @media(max-width:640px){ .modal-body { padding: 36px 24px 60px; } }
+
+    .cs-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 300; letter-spacing: -0.01em; line-height: 1;
+      color: var(--text); margin-bottom: 12px;
+    }
+    .cs-title em { font-style: italic; color: var(--gold); }
+
+    .cs-intro {
+      font-size: 0.88rem; line-height: 1.8; color: var(--text-muted);
+      margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border);
+    }
+
+    .cs-meta {
+      display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 2px;
+      overflow: hidden; margin-bottom: 56px;
+    }
+    .cs-meta-item {
+      background: var(--bg-2); padding: 20px 22px;
+    }
+    .cmi-label { font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; }
+    .cmi-value { font-size: 0.85rem; font-weight: 400; color: var(--text); }
+    .cmi-value.live { color: var(--gold); }
+
+    .cs-section { margin-bottom: 52px; }
+    .cs-h {
+      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 20px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cs-h span { color: var(--gold); font-size: 0.6rem; }
+
+    .cs-p {
+      font-size: 0.85rem; line-height: 1.85; color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .cs-pull {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      font-weight: 300; font-style: italic;
+      line-height: 1.5; color: var(--text-mid);
+      border-left: 2px solid var(--gold);
+      padding: 16px 24px; margin: 28px 0;
+    }
+
+    .cs-decisions { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow:hidden; }
+    .cs-decision { background: var(--bg-2); padding: 22px 24px; }
+    .cs-dt { font-size: 0.78rem; font-weight: 500; color: var(--text); margin-bottom: 6px; letter-spacing: 0.02em; }
+    .cs-dd { font-size: 0.8rem; line-height: 1.75; color: var(--text-muted); }
+
+    .cs-findings { display: flex; flex-direction: column; }
+    .cs-finding { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .cs-finding:last-child { border-bottom: none; }
+    .cs-ft {
+      font-size: 0.78rem; font-weight: 500; color: var(--text);
+      margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start;
+    }
+    .cs-ft::before { content: '◆'; color: var(--gold); font-size: 0.55rem; margin-top: 4px; flex-shrink:0; }
+    .cs-fb { font-size: 0.8rem; line-height: 1.75; color: var(--text-muted); padding-left: 20px; }
+
+    .cs-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .cs-list li { font-size: 0.82rem; line-height: 1.75; color: var(--text-muted); padding-left: 18px; position: relative; }
+    .cs-list li::before { content: '→'; position: absolute; left: 0; color: var(--gold); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 1; transform: none; transition: opacity 700ms ease, transform 700ms ease; }
+    .js-ready .reveal { opacity: 0; transform: translateY(20px); }
+    .js-ready .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: 100ms; }
+    .reveal-delay-2 { transition-delay: 200ms; }
+    .reveal-delay-3 { transition-delay: 300ms; }
+
+    /* ── HERO STAGGER ── */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(24px); }
+      to { opacity:1; transform: none; }
+    }
+    .hero-eyebrow { animation: fadeUp 800ms ease 100ms both; }
+    .hero-name    { animation: fadeUp 800ms ease 250ms both; }
+    .hero-rule    { animation: fadeUp 800ms ease 380ms both; }
+    .hero-bottom  { animation: fadeUp 800ms ease 480ms both; }
+    .hero-footer-bar { animation: fadeUp 600ms ease 600ms both; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-brand">Precious <em>Tam-Gab</em></a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="theme-btn" id="theme-btn" aria-label="Toggle theme">
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto;padding:0 48px;position:relative;">
+  <div class="hero" style="max-width:100%;padding:0;">
+    <div class="hero-body">
+      <p class="hero-eyebrow">Web Developer · PWA · Systems &amp; Networks</p>
+      <h1 class="hero-name">
+        Precious<br>
+        <em>Tam-Gab</em>
+      </h1>
+      <div class="hero-rule"></div>
+      <div class="hero-bottom">
+        <p class="hero-position">
+          Building web products to a standard<br>most people don't know to ask for.
+        </p>
+        <div class="hero-cta-area">
+          <a href="#work" class="btn-gold">See My Work</a>
+          <a href="#contact" class="btn-outline">Start a Conversation</a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-footer-bar">
+      <div class="hero-stat">
+        <span class="stat-label">Current</span>
+        <span class="stat-value">Selective Availability</span>
+      </div>
+      <div class="hero-stat" style="text-align:right;">
+        <span class="stat-label">Latest Work</span>
+        <span class="stat-value">Venison PWA</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div style="border-top:1px solid var(--border);">
+  <div style="max-width:1200px;margin:0 auto;padding:64px 48px;">
+    <p style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.05rem,1.8vw,1.25rem);font-weight:300;line-height:1.75;color:var(--text-mid);max-width:680px;" class="reveal">Frontend development, PWA architecture, systems and networks. Built for businesses with operational requirements, not demo projects. A multi-vendor platform is in early development alongside active client work.</p>
+  </div>
+</div>
+
+<!-- WORK -->
+<section id="work" style="background:var(--bg);border-top:1px solid var(--border);">
+  <div class="section">
+    <p class="s-label reveal">Selected Work</p>
+    <h2 class="s-title reveal">Projects built for<br><em>real problems.</em></h2>
+
+    <!-- VENISON -->
+    <div class="project-wrap reveal">
+      <div class="project-top">
+        <div>
+          <p class="project-index">001 — Featured Project</p>
+          <h3 class="project-title">Venison Shawarma<br><em>n Smoothie</em></h3>
+          <p class="project-desc">A mobile-first progressive web app for a street food business. Menu, cart, bank transfer payment, WhatsApp order flow, and real-time tracking. No app store required.</p>
+          <div class="tag-row">
+            <span class="tag live">● Live</span>
+            <span class="tag">Real Business</span>
+            <span class="tag">PWA</span>
+            <span class="tag">v27</span>
+          </div>
+          <div class="project-actions">
+            <a href="https://venison.netlify.app/" target="_blank" rel="noopener" class="btn-gold" style="font-size:0.65rem;">View Live Site ↗</a>
+            <button class="btn-outline" onclick="openModal(event)" style="font-size:0.65rem;">Read Case Study →</button>
+          </div>
+        </div>
+        <div class="project-stack-side">
+          <p class="stack-label">Stack</p>
+          <div class="stack-items">
+            <span class="stack-item">HTML / CSS / JS</span>
+            <span class="stack-item">Firebase Realtime DB</span>
+            <span class="stack-item">Netlify</span>
+            <span class="stack-item">Service Worker</span>
+            <span class="stack-item">WhatsApp API</span>
+          </div>
+        </div>
+      </div>
+      <div class="screens">
+        <div class="screen-hero">
+          <img src="./Venisonhero.jpg" alt="Venison payment screen" />
+        </div>
+        <div class="screen-strip">
+          <div class="screen-card">
+            <img src="./VenisonMenu_2.png" alt="Venison menu" />
+          </div>
+          <div class="screen-card">
+            <img src="./Venisontrackorder_3.png" alt="Venison order tracking" />
+          </div>
+          <div class="screen-card">
+            <img src="./Venisoncartsummary_2.png" alt="Venison cart summary" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIP -->
+    <div class="project-wrap wip reveal">
+      <div class="project-top" style="padding-bottom:40px;">
+        <div>
+          <p class="project-index">002</p>
+          <h3 class="project-title">Tech Hub &amp;<br><em>Training Centre</em></h3>
+          <p class="project-desc">Website for a physical technology hub and training organisation in Rivers State.</p>
+          <span class="wip-label">In Progress</span>
+          <p class="wip-note">Case study and screenshots published on completion.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="reveal">
+      <h2 class="contact-heading">Work worth<br><em>doing.</em></h2>
+      <p class="contact-sub" style="margin-top:24px;">
+        If the problem is real and the standard matters. That's the brief worth taking.
+      </p>
+    </div>
+    <div class="social-links reveal reveal-delay-1">
+      <a href="#" id="em-link" class="social-link">
+        <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span class="sl-text"><span class="sl-label">Email</span><span class="sl-value" id="em-val"></span></span>
+        <span class="sl-arrow">→</span>
+      </a>
+      <a href="https://x.com/PreciousTamGab" target="_blank" rel="noopener" class="social-link">
+        <svg class="sl-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.259 5.631L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/></svg>
+        <span class="sl-text"><span class="sl-label">X / Twitter</span><span class="sl-value">@PreciousTamGab</span></span>
+        <span class="sl-arrow">→</span>
+      </a>
+      <a href="https://www.linkedin.com/in/precious-tam-gab-51588b281" target="_blank" rel="noopener" class="social-link">
+        <svg class="sl-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        <span class="sl-text"><span class="sl-label">LinkedIn</span><span class="sl-value">precious-tam-gab</span></span>
+        <span class="sl-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-name">Precious Tam-Gab</span>
+    <span class="footer-copy">© 2026 · Precious Tam-Gab</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <span class="modal-head-label">Case Study — Venison Shawarma n Smoothie</span>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <h1 class="cs-title">Venison Shawarma<br><em>n Smoothie PWA</em></h1>
+      <p class="cs-intro">A mobile-first progressive web app built for a real street food business in Okrika, Rivers State, Nigeria. The brief was operational. The constraints were real. The app is live.</p>
+
+      <div class="cs-meta">
+        <div class="cs-meta-item"><div class="cmi-label">Type</div><div class="cmi-value">Production PWA</div></div>
+        <div class="cs-meta-item"><div class="cmi-label">Client</div><div class="cmi-value">Venison Shawarma n Smoothie</div></div>
+        <div class="cs-meta-item"><div class="cmi-label">Market</div><div class="cmi-value">Okrika, Nigeria</div></div>
+        <div class="cs-meta-item"><div class="cmi-label">Status</div><div class="cmi-value live">Live · Active</div></div>
+        <div class="cs-meta-item"><div class="cmi-label">Iterations</div><div class="cmi-value">27 versions</div></div>
+        <div class="cs-meta-item"><div class="cmi-label">Codebase</div><div class="cmi-value">6,500+ lines</div></div>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">Overview <span>01</span></div>
+        <p class="cs-p">Venison Shawarma n Smoothie needed a way for customers to order from their phones without downloading anything from an app store. The product had to load fast on low-end Android devices, integrate with payment methods and communication channels the customer base already trusted, and give the business owner a usable admin system.</p>
+        <p class="cs-p">The result handles menu browsing, cart management, bank transfer payment, WhatsApp order confirmation, and real-time order tracking — all in a single HTML file, deployed on Netlify, backed by Firebase Realtime Database. The architecture was designed from the start to scale — the backend and order logic are structured for a multi-vendor model.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">Architecture <span>02</span></div>
+        <p class="cs-p">The app is a single HTML file — all CSS, JavaScript, and markup in one self-contained document, now at version 27. This was a deliberate decision, not a default one.</p>
+        <div class="cs-pull">Framework choice should be driven by project requirements, not by what is trending. For a single-vendor MVP with one developer and a Netlify deployment target, a build system would have added overhead with zero benefit.</div>
+        <div class="cs-decisions">
+          <div class="cs-decision"><div class="cs-dt">Zero build tooling</div><div class="cs-dd">Firebase loaded via CDN script tag. No npm. No package.json. Deployment is a git push — Netlify detects the file and deploys in under 60 seconds.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Full PWA compliance</div><div class="cs-dd">Passes all Chrome installability checks — service worker, manifest, HTTPS — without any framework. Installable from the browser, works offline via cache fallback.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Network-first service worker</div><div class="cs-dd">Always fetches fresh data, falls back to cache on failure. Cache-first would have been wrong here — menu prices and shop status change daily. Serving stale prices would cause real business problems.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Known limitation</div><div class="cs-dd">At scale with multiple developers this architecture has real constraints. For a solo MVP it is the correct choice.</div></div>
+        </div>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">WhatsApp as Infrastructure <span>03</span></div>
+        <p class="cs-p">The app has no payment gateway, no SMS provider, and no dedicated support system. WhatsApp handles all three. In a market where penetration is near 100%, it is not a messaging app — it is infrastructure.</p>
+        <div class="cs-decisions">
+          <div class="cs-decision"><div class="cs-dt">Payment confirmation</div><div class="cs-dd">The app builds a pre-filled WhatsApp message containing the order ID, items, total, and delivery details. The customer sends it after bank transfer. The vendor sees it instantly — no payment gateway required.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Order notifications</div><div class="cs-dd">When the vendor accepts an order, the admin panel fires a pre-written WhatsApp message to the customer's number. No third-party notification service.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Customer support</div><div class="cs-dd">Every modal and error state carries a WhatsApp escape link. Stuck on payment? Tap to chat. Problem with order? Tap to chat. The system never reaches a dead end.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Hybrid protocol</div><div class="cs-dd">All WhatsApp links use whatsapp:// for instant native app open, with a 3-second wa.me fallback. This eliminates the white redirect page caused by Nigerian network latency — invisible in local testing, visible in production.</div></div>
+        </div>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">User Testing Findings <span>04</span></div>
+        <p class="cs-p">These came from actual users. Not assumptions. Each finding forced a structural change.</p>
+        <div class="cs-findings">
+          <div class="cs-finding"><div class="cs-ft">The invisible checkout</div><div class="cs-fb">Users added items and stopped. The checkout form sat below the menu — nothing told them to scroll. Fixed with a bottom sheet triggered by the cart bar: 92% screen height, slides up, contains the full order form. The same pattern used by Uber Eats and Chowdeck — arrived at independently through user feedback.</div></div>
+          <div class="cs-finding"><div class="cs-ft">The disruptive add-to-cart modal</div><div class="cs-fb">A full-screen modal requiring an OK tap after every item added interrupted browsing constantly. Replaced with a 2.5-second auto-dismissing bottom toast. The customer never has to tap anything to continue.</div></div>
+          <div class="cs-finding"><div class="cs-ft">Premature green tracking steps</div><div class="cs-fb">Steps 3 and 4 in pickup tracking showed green checkmarks immediately on modal open — before the vendor confirmed those stages. Caused by hardcoded SVG stroke values independent of CSS class state. Fixed by switching to currentColor.</div></div>
+          <div class="cs-finding"><div class="cs-ft">Missing landmark in vendor message</div><div class="cs-fb">The vendor was receiving orders without the customer's landmark address — only the area name. The landmark was saving to Firebase correctly but missing from the WhatsApp message construction. One-line fix.</div></div>
+          <div class="cs-finding"><div class="cs-ft">Unclear delivery field requirement</div><div class="cs-fb">Delivery flow users couldn't proceed but didn't understand why — the location field was required with no clear visual signal. Fixed with scroll-to-field behaviour and a temporary highlight on failed submit.</div></div>
+        </div>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">Technical Decisions <span>05</span></div>
+        <div class="cs-decisions">
+          <div class="cs-decision"><div class="cs-dt">SVG over emoji — everywhere</div><div class="cs-dd">Every emoji replaced with inline SVG after discovering inconsistent rendering on cheap Android devices. Over 37 locations updated. One exception kept deliberately: "Made with 🔥 in Okrika" in the footer — for warmth.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Three-state shop system</div><div class="cs-dd">Open, Sleep, and Closed — not a binary toggle. Sleep queues orders for processing when the shop opens. The business never loses an order placed outside trading hours. Manual Closed is never overridden by the schedule.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Intersection Observer for animations</div><div class="cs-dd">Not scroll event listeners, which fire hundreds of times per second and cause layout thrashing on mobile. Intersection Observer fires only when an element enters the viewport — zero performance cost.</div></div>
+          <div class="cs-decision"><div class="cs-dt">Carousel rejected</div><div class="cs-dd">Proposed for the How It Works section, rejected because carousels hide information. In a bank transfer context, customers need to see all three steps simultaneously to trust the process. Static horizontal strip used instead.</div></div>
+          <div class="cs-decision"><div class="cs-dt">CSS display:none transition fix</div><div class="cs-dd">Elements with display:none cannot animate — the browser removes them from layout before the transition fires. Fixed using max-height and opacity transitions throughout the cart drawer and modal system.</div></div>
+        </div>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">Security <span>06</span></div>
+        <p class="cs-p">The app launched with fully open Firebase rules. Anyone with the database URL — visible in the page source — could read every customer's name, phone number, and delivery address, write fake orders, change menu prices, or delete all orders before the vendor saw them. No hacking required.</p>
+        <div class="cs-pull">Firebase tutorials start with open rules to get you moving. Almost none tell you to close them before sharing the URL with anyone.</div>
+        <p class="cs-p">Fixed: menu write set to false immediately. Orders require Firebase Authentication for reads. The hardcoded admin PIN — visible in client-side JavaScript — is the known technical debt carried into production. The correct fix is server-side authentication; that is the next architectural change.</p>
+      </div>
+
+      <div class="cs-section">
+        <div class="cs-h">What This Taught <span>07</span></div>
+        <ul class="cs-list">
+          <li>The best tool is not always the most sophisticated one. Complexity has a cost. Know when simplicity is the feature.</li>
+          <li>Build with users, not just for them. The most important UX decisions came from watching real people get confused. Not from design theory.</li>
+          <li>WhatsApp and bank transfers are not limitations of the Nigerian market. They are features of it.</li>
+          <li>Cross-device consistency is a first-class requirement on cheap Android hardware. Not an afterthought.</li>
+          <li>Ship fast. But check your Firebase rules before sharing the URL with anyone.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Reveal progressive enhancement
+  document.body.classList.add('js-ready');
+
+  // Theme toggle — on window so inline handlers can reach it
+  var _dark = false;
+  var _btn = document.getElementById('theme-btn');
+  var _moon = document.getElementById('icon-moon');
+  var _sun = document.getElementById('icon-sun');
+
+  // Sync icon state with whatever theme the head script already applied
+  if (document.documentElement.getAttribute('data-theme') === 'dark') {
+    _dark = true;
+    if (_moon) _moon.style.display = 'none';
+    if (_sun) _sun.style.display = '';
+  }
+
+  if (_btn) _btn.addEventListener('click', function() { setDark(!_dark); });
+
+  function setDark(on) {
+    _dark = on;
+    document.documentElement.setAttribute('data-theme', on ? 'dark' : '');
+    try { localStorage.setItem('theme', on ? 'dark' : 'light'); } catch(e){}
+    if (_moon) _moon.style.display = on ? 'none' : '';
+    if (_sun) _sun.style.display = on ? '' : 'none';
+  }
+
+  // Modal — on window so onclick attributes can reach them
+  function openModal(e) {
+    if (e) e.preventDefault();
+    var m = document.getElementById('modal');
+    if (!m) return;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    var p = m.querySelector('.modal-panel');
+    if (p) p.scrollTop = 0;
+  }
+
+  function closeModal() {
+    var m = document.getElementById('modal');
+    if (!m) return;
+    m.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Close modal on overlay click or Escape
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'modal') closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Scroll reveal
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+    reveals.forEach(function(el) { obs.observe(el); });
+  } else {
+    reveals.forEach(function(el) { el.classList.add('visible'); });
+  }
+
+  // Assemble email at runtime — prevents Cloudflare static obfuscation
+  (function() {
+    var u = 'precioustamgab1';
+    var d = 'gmail.com';
+    var el = document.getElementById('em-link');
+    var val = document.getElementById('em-val');
+    if (el) el.href = 'mailto:' + u + '@' + d;
+    if (val) val.textContent = u + '@' + d;
+  })();
+</script>
